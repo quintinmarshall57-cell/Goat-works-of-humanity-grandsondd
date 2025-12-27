@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>GOAT WORK OF HUMANITY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;text-transform:uppercase}
+.hidden{display:none}
+.center{display:flex;justify-content:center;align-items:center;height:100vh;background:#000;color:#fff}
+nav{display:flex;justify-content:space-between;padding:20px;border-bottom:1px solid #eee}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;padding:30px}
+.card{cursor:pointer}
+.card img{width:100%;height:320px;object-fit:cover;filter:grayscale(1)}
+.card:hover img{filter:none}
+.drawer{position:fixed;top:0;right:0;width:360px;height:100%;background:#fff;display:none;padding:20px;z-index:20;overflow:auto}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:10}
+button,select,input{width:100%;padding:12px;margin-top:10px}
+button{background:#000;color:#fff;border:none;font-weight:bold}
+.admin{background:#111;color:#fff;padding:20px}
+.admin button{background:#fff;color:#000}
+</style>
+</head>
+<body>
+
+<!-- LOCK -->
+<div id="lock" class="center">
+<div>
+<h1>DROP SOON</h1>
+<input id="lockPass" placeholder="PASSWORD" type="password">
+<button onclick="unlock()">ENTER</button>
+</div>
+</div>
+
+<!-- STORE -->
+<div id="store" class="hidden">
+<nav>
+<strong>COLLECTION.01</strong>
+<button onclick="openCart()">CART (<span id="count">0</span>)</button>
+</nav>
+
+<div id="shop" class="grid"></div>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeAll()"></div>
+<div id="product" class="drawer"></div>
+<div id="cart" class="drawer"></div>
+
+<!-- ADMIN -->
+<div id="admin" class="admin hidden">
+<h2>ADMIN PANEL</h2>
+<p>Orders: <span id="orders">0</span></p>
+<p>Revenue: $<span id="revenue">0</span></p>
+
+<input id="name" placeholder="Product Name">
+<input id="price" placeholder="Price">
+<input id="sizes" placeholder="Sizes S,M,L">
+<input id="img" placeholder="Image URL">
+<button onclick="addProduct()">ADD PRODUCT</button>
+
+<div id="products"></div>
+</div>
+
+<script>
+const DROP_PASS="GOAT";
+const ADMIN_PASS="GOAT123";
+
+let storeData=JSON.parse(localStorage.store||'{"products":[{"name":"VINTAGE WASH HOODIE","price":120,"sizes":["S","M","L","XL"],"img":"https://via.placeholder.com/400x500"}],"orders":0,"revenue":0}');
+let cart=[];
+
+function unlock(){
+ if(lockPass.value===DROP_PASS){
+  lock.classList.add("hidden");
+  store.classList.remove("hidden");
+  renderShop();
+ }
+ if(lockPass.value===ADMIN_PASS){
+  lock.classList.add("hidden");
+  admin.classList.remove("hidden");
+  renderAdmin();
+ }
+}
+
+function renderShop(){
+ shop.innerHTML="";
+ storeData.products.forEach((p,i)=>{
+  shop.innerHTML+=`<div class="card" onclick="openProduct(${i})">
+  <img src="${p.img}"><h3>${p.name}</h3><p>$${p.price}</p></div>`;
+ });
+}
+
+function openProduct(i){
+ let p=storeData.products[i];
+ overlay.style.display=product.style.display="block";
+ product.innerHTML=`<h2>${p.name}</h2>
+ <img src="${p.img}" style="width:100%">
+ <p>$${p.price}</p>
+ <select>${p.sizes.map(s=>`<option>${s}</option>`).join("")}</select>
+ <button onclick="addToCart(${i})">ADD TO CART</button>`;
+}
+
+function addToCart(i){
+ cart.push(storeData.products[i]);
+ count.innerText=cart.length;
+ openCart();
+}
+
+function openCart(){
+ overlay.style.display=cart.style.display="block";
+ let total=0;
+ cart.innerHTML="<h2>CART</h2>";
+ cart.forEach(p=>{total+=Number(p.price);cart.innerHTML+=`<p>${p.name} $${p.price}</p>`});
+ cart.innerHTML+=`<strong>Total $${total}</strong>
+ <button onclick="checkout(${total})">CHECKOUT</button>`;
+}
+
+function checkout(total){
+ prompt("Name");prompt("Address");
+ storeData.orders++;
+ storeData.revenue+=total;
+ localStorage.store=JSON.stringify(storeData);
+ window.location="https://cash.app/$givememoneyeveryday";
+}
+
+function closeAll(){
+ overlay.style.display=product.style.display=cart.style.display="none";
+}
+
+function renderAdmin(){
+ orders.innerText=storeData.orders;
+ revenue.innerText=storeData.revenue;
+ products.innerHTML="";
+ storeData.products.forEach((p,i)=>{
+  products.innerHTML+=`<div>${p.name}
+  <button onclick="del(${i})">DELETE</button></div>`;
+ });
+}
+
+function addProduct(){
+ storeData.products.push({
+  name:name.value,
+  price:price.value,
+  sizes:sizes.value.split(","),
+  img:img.value
+ });
+ localStorage.store=JSON.stringify(storeData);
+ renderAdmin();
+}
+
+function del(i){
+ storeData.products.splice(i,1);
+ localStorage.store=JSON.stringify(storeData);
+ renderAdmin();
+}
+</script>
+</body>
+</html>
